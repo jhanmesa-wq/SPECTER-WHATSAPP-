@@ -1,22 +1,374 @@
+
 <!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>SPECTER BOT - Vincular</title></head>
-<body style="font-family:sans-serif;text-align:center;padding:30px">
-  <h1>👻 SPECTER BOT</h1>
-  <p>Vincular por código - Multi Sesión</p>
-  <input id="numero" placeholder="51987654321" style="padding:10px;font-size:18px">
-  <button onclick="vincular()" style="padding:10px 20px">Generar Código</button>
-  <h2 id="codigo">---</h2>
-  <p>WhatsApp > Dispositivos vinculados > Vincular con código</p>
-  <script>
-    async function vincular(){
-      const numero = document.getElementById('numero').value;
-      await fetch('/vincular',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({numero})});
-      setInterval(async ()=>{
-        const r = await fetch('/codigo/'+numero); const d = await r.json();
-        if(d.codigo) document.getElementById('codigo').innerText = d.codigo;
-      },3000);
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101010">
+
+<title>SPECTER BOT | Vinculación</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #101010;
+    color: white;
+}
+
+.container {
+    width: 100%;
+    max-width: 410px;
+    background: #191919;
+    border: 1px solid #303030;
+    border-radius: 22px;
+    padding: 35px 25px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+}
+
+.logo {
+    width: 105px;
+    height: 105px;
+    object-fit: cover;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    border: 2px solid #ff7200;
+    background: #252525;
+}
+
+h1 {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+h1 span {
+    color: #ff7200;
+}
+
+.subtitle {
+    color: #999;
+    font-size: 13px;
+    margin-top: 10px;
+    margin-bottom: 30px;
+}
+
+.input-group {
+    text-align: left;
+    margin-bottom: 18px;
+}
+
+.input-group label {
+    display: block;
+    color: #ddd;
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+input {
+    width: 100%;
+    padding: 16px;
+    background: #252525;
+    border: 1px solid #383838;
+    border-radius: 11px;
+    color: white;
+    outline: none;
+    font-size: 16px;
+    transition: .3s;
+}
+
+input:focus {
+    border-color: #ff7200;
+}
+
+input::placeholder {
+    color: #777;
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 11px;
+    background: #ff7200;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+button:hover:not(:disabled) {
+    background: #e66300;
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    background: #555;
+    color: #ccc;
+    cursor: not-allowed;
+}
+
+.resultado {
+    display: none;
+    margin-top: 23px;
+    padding: 20px;
+    border-radius: 12px;
+    background: #242424;
+    border: 1px solid #383838;
+}
+
+.resultado h3 {
+    color: #ff7200;
+    margin-bottom: 12px;
+    font-size: 15px;
+}
+
+.codigo {
+    font-size: 29px;
+    font-weight: bold;
+    letter-spacing: 7px;
+    color: white;
+    padding: 12px 0;
+}
+
+.estado {
+    margin-top: 12px;
+    color: #aaa;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.exito {
+    display: none;
+    margin-top: 22px;
+    padding: 20px;
+    background: #17251b;
+    border: 1px solid #286b3c;
+    border-radius: 12px;
+}
+
+.exito h3 {
+    color: #55d879;
+    margin-bottom: 10px;
+}
+
+.exito p {
+    color: #c8d9cc;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.footer {
+    margin-top: 27px;
+    color: #666;
+    font-size: 11px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- CAMBIA ESTA URL POR TU IMAGEN -->
+    <img
+        class="logo"
+        src="https://TU-ENLACE-DE-IMAGEN.com/logo.jpg"
+        alt="SPECTER BOT"
+    >
+
+    <h1>SPECTER <span>BOT</span></h1>
+
+    <p class="subtitle">
+        Vinculación segura de dispositivos WhatsApp
+    </p>
+
+    <div class="input-group">
+        <label for="numero">Número de WhatsApp</label>
+
+        <input
+            type="tel"
+            id="numero"
+            placeholder="51987654321"
+            autocomplete="tel"
+        >
+    </div>
+
+    <button id="btnVincular" onclick="vincular()">
+        VINCULAR DISPOSITIVO
+    </button>
+
+    <div class="resultado" id="resultado">
+
+        <h3>CÓDIGO DE VINCULACIÓN</h3>
+
+        <div class="codigo" id="codigo">----</div>
+
+        <p class="estado" id="estado">
+            Esperando confirmación de WhatsApp...
+        </p>
+
+    </div>
+
+    <div class="exito" id="exito">
+
+        <h3>✓ DISPOSITIVO VINCULADO</h3>
+
+        <p>
+            Tu número se vinculó correctamente.<br><br>
+
+            Ya puedes utilizar SPECTER BOT
+            directamente desde tu número.<br><br>
+
+            Escribe el comando <b>/menu</b>
+            para comenzar a utilizar el bot.
+        </p>
+
+    </div>
+
+    <div class="footer">
+        SPECTER BOT © 2026 · Sistema de vinculación
+    </div>
+
+</div>
+
+<script>
+
+let vinculando = false;
+let intervalo = null;
+
+async function vincular() {
+
+    if (vinculando) return;
+
+    const numeroInput = document.getElementById("numero");
+    const boton = document.getElementById("btnVincular");
+
+    const numero = numeroInput.value.trim();
+
+    if (!/^\d{8,15}$/.test(numero)) {
+        alert("Introduce un número válido con código de país.");
+        return;
     }
-  </script>
+
+    vinculando = true;
+
+    boton.disabled = true;
+    boton.textContent = "ESPERE...";
+
+    numeroInput.disabled = true;
+
+    document.getElementById("resultado").style.display = "block";
+
+    document.getElementById("estado").textContent =
+        "Solicitando código de vinculación...";
+
+    try {
+
+        const respuesta = await fetch("/vincular", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ numero })
+        });
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok || datos.error) {
+            throw new Error(datos.error || "No se pudo iniciar la vinculación.");
+        }
+
+        if (datos.codigo) {
+            document.getElementById("codigo").textContent = datos.codigo;
+        }
+
+        document.getElementById("estado").textContent =
+            "Introduce el código en WhatsApp para vincular tu dispositivo.";
+
+        intervalo = setInterval(() => consultarEstado(numero), 3000);
+
+    } catch (error) {
+
+        finalizarError(error.message);
+
+    }
+
+}
+
+async function consultarEstado(numero) {
+
+    try {
+
+        const respuesta = await fetch(
+            "/codigo/" + encodeURIComponent(numero),
+            { cache: "no-store" }
+        );
+
+        if (!respuesta.ok) return;
+
+        const datos = await respuesta.json();
+
+        if (datos.codigo) {
+            document.getElementById("codigo").textContent = datos.codigo;
+        }
+
+        if (datos.vinculado === true) {
+
+            clearInterval(intervalo);
+
+            document.getElementById("resultado").style.display = "none";
+            document.getElementById("exito").style.display = "block";
+
+            document.getElementById("btnVincular").textContent =
+                "DISPOSITIVO VINCULADO";
+
+        }
+
+        if (datos.error) {
+            finalizarError(datos.error);
+        }
+
+    } catch (error) {
+
+        console.error("Error consultando estado:", error);
+
+    }
+
+}
+
+function finalizarError(mensaje) {
+
+    if (intervalo) clearInterval(intervalo);
+
+    vinculando = false;
+
+    const boton = document.getElementById("btnVincular");
+
+    boton.disabled = false;
+    boton.textContent = "INTENTAR NUEVAMENTE";
+
+    document.getElementById("numero").disabled = false;
+
+    document.getElementById("estado").textContent = mensaje;
+
+}
+
+</script>
+
 </body>
 </html>
+
