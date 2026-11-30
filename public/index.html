@@ -22,15 +22,16 @@ body {
     align-items: center;
     padding: 20px;
     font-family: Arial, Helvetica, sans-serif;
-    background: #101010;
+    background:
+        radial-gradient(ellipse at top, #302015, #151515 50%, #090909);
     color: white;
 }
 
 .container {
     width: 100%;
-    max-width: 410px;
+    max-width: 420px;
     background: #191919;
-    border: 1px solid #303030;
+    border: 1px solid #333;
     border-radius: 22px;
     padding: 35px 25px;
     text-align: center;
@@ -48,7 +49,7 @@ body {
 }
 
 h1 {
-    font-size: 27px;
+    font-size: 28px;
     font-weight: 800;
     letter-spacing: 2px;
 }
@@ -61,7 +62,8 @@ h1 span {
     color: #999;
     font-size: 13px;
     margin-top: 10px;
-    margin-bottom: 30px;
+    margin-bottom: 28px;
+    line-height: 1.6;
 }
 
 .input-group {
@@ -92,8 +94,20 @@ input:focus {
     border-color: #ff7200;
 }
 
+input:disabled {
+    opacity: .6;
+}
+
 input::placeholder {
     color: #777;
+}
+
+.hint {
+    color: #777;
+    font-size: 11px;
+    margin-top: 8px;
+    text-align: left;
+    line-height: 1.5;
 }
 
 button {
@@ -103,7 +117,7 @@ button {
     border-radius: 11px;
     background: #ff7200;
     color: white;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: bold;
     cursor: pointer;
     transition: .3s;
@@ -132,7 +146,7 @@ button:disabled {
 .resultado h3 {
     color: #ff7200;
     margin-bottom: 12px;
-    font-size: 15px;
+    font-size: 14px;
 }
 
 .codigo {
@@ -141,6 +155,7 @@ button:disabled {
     letter-spacing: 7px;
     color: white;
     padding: 12px 0;
+    word-break: break-word;
 }
 
 .estado {
@@ -153,7 +168,7 @@ button:disabled {
 .exito {
     display: none;
     margin-top: 22px;
-    padding: 20px;
+    padding: 22px;
     background: #17251b;
     border: 1px solid #286b3c;
     border-radius: 12px;
@@ -161,13 +176,23 @@ button:disabled {
 
 .exito h3 {
     color: #55d879;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
 
 .exito p {
     color: #c8d9cc;
     font-size: 13px;
-    line-height: 1.7;
+    line-height: 1.8;
+}
+
+.comando {
+    display: block;
+    margin-top: 15px;
+    padding: 13px;
+    background: #242424;
+    color: #ff8b35;
+    border-radius: 9px;
+    font-weight: bold;
 }
 
 .footer {
@@ -175,7 +200,6 @@ button:disabled {
     color: #666;
     font-size: 11px;
 }
-
 </style>
 </head>
 
@@ -183,10 +207,10 @@ button:disabled {
 
 <div class="container">
 
-    <!-- CAMBIA ESTA URL POR TU IMAGEN -->
+    <!-- REEMPLAZA EL ENLACE POR TU IMAGEN -->
     <img
         class="logo"
-        src="https://TU-ENLACE-DE-IMAGEN.com/logo.jpg"
+        src="PEGA_AQUI_TU_LINK_DE_IMAGEN"
         alt="SPECTER BOT"
     >
 
@@ -202,173 +226,242 @@ button:disabled {
         <input
             type="tel"
             id="numero"
+            inputmode="numeric"
             placeholder="51987654321"
             autocomplete="tel"
+            maxlength="15"
         >
+
+        <p class="hint">
+            Introduce el código de país seguido de tu número,
+            sin el signo + ni espacios.
+        </p>
     </div>
 
     <button id="btnVincular" onclick="vincular()">
-        VINCULAR DISPOSITIVO
+        VINCULAR WHATSAPP
     </button>
 
     <div class="resultado" id="resultado">
 
         <h3>CÓDIGO DE VINCULACIÓN</h3>
 
-        <div class="codigo" id="codigo">----</div>
+        <div class="codigo" id="codigo">--------</div>
 
         <p class="estado" id="estado">
-            Esperando confirmación de WhatsApp...
+            Esperando código...
         </p>
 
     </div>
 
     <div class="exito" id="exito">
 
-        <h3>✓ DISPOSITIVO VINCULADO</h3>
+        <h3>✓ VINCULADO CORRECTAMENTE</h3>
 
         <p>
-            Tu número se vinculó correctamente.<br><br>
-
-            Ya puedes utilizar SPECTER BOT
-            directamente desde tu número.<br><br>
-
-            Escribe el comando <b>/menu</b>
-            para comenzar a utilizar el bot.
+            Tu número de WhatsApp se vinculó correctamente.
+            Ya puedes utilizar SPECTER BOT desde tu propio número.
         </p>
+
+        <span class="comando">/menu</span>
 
     </div>
 
     <div class="footer">
-        SPECTER BOT © 2026 · Sistema de vinculación
+        SPECTER BOT © 2026
     </div>
 
 </div>
 
 <script>
-
 let vinculando = false;
 let intervalo = null;
+let tokenSesion = null;
+let numeroActual = null;
+let consultaActiva = false;
+
+const boton = document.getElementById('btnVincular');
+const numeroInput = document.getElementById('numero');
+const resultado = document.getElementById('resultado');
+const estado = document.getElementById('estado');
+const codigo = document.getElementById('codigo');
+const exito = document.getElementById('exito');
 
 async function vincular() {
 
     if (vinculando) return;
 
-    const numeroInput = document.getElementById("numero");
-    const boton = document.getElementById("btnVincular");
-
-    const numero = numeroInput.value.trim();
+    const numero = numeroInput.value
+        .trim()
+        .replace(/\D/g, '');
 
     if (!/^\d{8,15}$/.test(numero)) {
-        alert("Introduce un número válido con código de país.");
+        alert('Introduce un número válido con código de país.');
         return;
     }
 
     vinculando = true;
+    numeroActual = numero;
 
     boton.disabled = true;
-    boton.textContent = "ESPERE...";
-
+    boton.textContent = 'ESPERE, VINCULANDO...';
     numeroInput.disabled = true;
 
-    document.getElementById("resultado").style.display = "block";
+    resultado.style.display = 'block';
+    exito.style.display = 'none';
 
-    document.getElementById("estado").textContent =
-        "Solicitando código de vinculación...";
+    codigo.textContent = '--------';
+    estado.textContent = 'Iniciando conexión con WhatsApp...';
 
     try {
 
-        const respuesta = await fetch("/vincular", {
-            method: "POST",
+        // UNA SOLA PETICIÓN POST.
+        const respuesta = await fetch('/vincular', {
+            method: 'POST',
             headers: {
-                "Content-Type": "application/json"
+                'Content-Type': 'application/json'
             },
             body: JSON.stringify({ numero })
         });
 
         const datos = await respuesta.json();
 
-        if (!respuesta.ok || datos.error) {
-            throw new Error(datos.error || "No se pudo iniciar la vinculación.");
+        if (!respuesta.ok || !datos.ok) {
+            throw new Error(
+                datos.error || 'No se pudo iniciar la vinculación.'
+            );
         }
 
-        if (datos.codigo) {
-            document.getElementById("codigo").textContent = datos.codigo;
+        tokenSesion = datos.token;
+
+        if (!tokenSesion) {
+            throw new Error('El servidor no entregó el token de sesión.');
         }
 
-        document.getElementById("estado").textContent =
-            "Introduce el código en WhatsApp para vincular tu dispositivo.";
+        estado.textContent =
+            'Solicitud realizada. Esperando el código de vinculación...';
 
-        intervalo = setInterval(() => consultarEstado(numero), 3000);
+        // Las siguientes peticiones SOLO consultan el estado.
+        intervalo = setInterval(consultarEstado, 3000);
+
+        await consultarEstado();
 
     } catch (error) {
-
         finalizarError(error.message);
-
     }
-
 }
 
-async function consultarEstado(numero) {
+async function consultarEstado() {
+
+    if (!tokenSesion || !numeroActual || consultaActiva) return;
+
+    consultaActiva = true;
 
     try {
 
-        const respuesta = await fetch(
-            "/codigo/" + encodeURIComponent(numero),
-            { cache: "no-store" }
-        );
+        const url =
+            '/codigo/' +
+            encodeURIComponent(numeroActual) +
+            '?token=' +
+            encodeURIComponent(tokenSesion);
 
-        if (!respuesta.ok) return;
+        const respuesta = await fetch(url, {
+            cache: 'no-store'
+        });
 
         const datos = await respuesta.json();
 
+        if (!respuesta.ok) {
+            throw new Error(datos.error || 'Error consultando el estado.');
+        }
+
         if (datos.codigo) {
-            document.getElementById("codigo").textContent = datos.codigo;
+            codigo.textContent = datos.codigo;
+            estado.textContent =
+                'Introduce el código en WhatsApp para vincular tu dispositivo.';
+        }
+
+        if (datos.estado === 'iniciando') {
+            estado.textContent = 'Preparando conexión...';
+        }
+
+        if (datos.estado === 'solicitando_codigo') {
+            estado.textContent = 'Solicitando el código por primera vez...';
+        }
+
+        if (datos.estado === 'reconectando') {
+            estado.textContent = 'Recuperando conexión con WhatsApp...';
+        }
+
+        if (datos.estado === 'esperando_confirmacion') {
+            estado.textContent =
+                'Código generado. Confirma la vinculación desde WhatsApp.';
         }
 
         if (datos.vinculado === true) {
-
-            clearInterval(intervalo);
-
-            document.getElementById("resultado").style.display = "none";
-            document.getElementById("exito").style.display = "block";
-
-            document.getElementById("btnVincular").textContent =
-                "DISPOSITIVO VINCULADO";
-
+            finalizarExito();
+            return;
         }
 
-        if (datos.error) {
-            finalizarError(datos.error);
+        if (
+            datos.estado === 'error' ||
+            datos.estado === 'desvinculado'
+        ) {
+            finalizarError(
+                datos.error || 'No se pudo completar la vinculación.'
+            );
         }
 
     } catch (error) {
+        console.error('Error consultando estado:', error.message);
 
-        console.error("Error consultando estado:", error);
+        estado.textContent =
+            'Conexión temporalmente interrumpida. Reintentando consulta...';
 
+    } finally {
+        consultaActiva = false;
+    }
+}
+
+function finalizarExito() {
+
+    if (intervalo) {
+        clearInterval(intervalo);
+        intervalo = null;
     }
 
+    resultado.style.display = 'none';
+    exito.style.display = 'block';
+
+    boton.textContent = 'DISPOSITIVO VINCULADO';
+    boton.disabled = true;
+
+    numeroInput.disabled = true;
+
+    vinculando = false;
 }
 
 function finalizarError(mensaje) {
 
-    if (intervalo) clearInterval(intervalo);
+    if (intervalo) {
+        clearInterval(intervalo);
+        intervalo = null;
+    }
 
-    vinculando = false;
-
-    const boton = document.getElementById("btnVincular");
+    resultado.style.display = 'block';
+    estado.textContent = mensaje;
 
     boton.disabled = false;
-    boton.textContent = "INTENTAR NUEVAMENTE";
+    boton.textContent = 'INTENTAR NUEVAMENTE';
 
-    document.getElementById("numero").disabled = false;
+    numeroInput.disabled = false;
 
-    document.getElementById("estado").textContent = mensaje;
-
+    vinculando = false;
+    consultaActiva = false;
+    tokenSesion = null;
 }
 
 </script>
 
 </body>
 </html>
-
