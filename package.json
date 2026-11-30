@@ -9,7 +9,7 @@
   "dependencies": {
     "@whiskeysockets/baileys": "^6.7.0",
     "express": "^4.19.2",
-    "pino": "^1.13.2",
+    "pino": "^9.6.0",
     "node-fetch": "^2.7.0"
   }
 }
