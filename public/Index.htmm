@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+
+<meta charset="utf-8">
+
+<meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+>
+
+<meta
+    name="theme-color"
+    content="#0b0b0d"
+>
+
+<title>
+SPECTER BOT | Conectar WhatsApp
+</title>
+
+<style>
+
+* {
+    box-sizing:
+        border-box;
+
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+
+    background:
+        radial-gradient(
+            circle at top,
+            #24170e 0,
+            #0b0b0d 52%,
+            #050506 100%
+        );
+
+    color: #f5f5f5;
+
+    font-family:
+        Inter,
+        system-ui,
+        Arial,
+        sans-serif;
+
+    padding: 24px;
+}
+
+.wrap {
+    width: 100%;
+    max-width: 900px;
+
+    margin: auto;
+}
+
+.card {
+    background:
+        #141416;
+
+    border:
+        1px solid #303033;
+
+    border-radius:
+        24px;
+
+    box-shadow:
+        0 24px 80px
+        rgba(0,0,0,.5);
+
+    padding: 30px;
+}
+
+.brand {
+    display: flex;
+
+    align-items: center;
+
+    gap: 16px;
+
+    margin-bottom: 28px;
+}
+
+.logo {
+    width: 58px;
+    height: 58px;
+
+    border-radius: 16px;
+
+    background: #171719;
+
+    border:
+        1px solid #444;
+
+    display: grid;
+
+    place-items: center;
+
+    font-size: 28px;
+}
+
+.brand h1 {
+    font-size: 24px;
+
+    letter-spacing:
+        2px;
+}
+
+.brand p {
+    color: #8f8f96;
+
+    font-size: 13px;
+
+    margin-top: 5px;
+}
+
+.hero {
+    display: grid;
+
+    grid-template-columns:
+        1.1fr .9fr;
+
+    gap: 20px;
+}
+
+.panel {
+    background:
+        #151517;
+
+    border:
+        1px solid #2b2b2f;
+
+    border-radius:
+        18px;
+
+    padding: 24px;
+}
+
+.panel h2 {
+    font-size: 18px;
+
+    margin-bottom: 10px;
+}
+
+.panel p {
+    color: #a6a6ad;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+}
+
+.btn {
+    width: 100%;
+
+    border: 0;
+
+    border-radius: 13px;
+
+    padding: 15px 18px;
+
+    margin-top: 20px;
+
+    background:
+        #ff6b00;
+
+    color: #fff;
+
+    font-weight: 800;
+
+    cursor: pointer;
+
+    font-size: 14px;
+}
+
+.btn:disabled {
+    opacity: .55;
+
+    cursor: wait;
+}
+
+.status {
+    margin-top: 16px;
+
+    padding: 13px;
+
+    border-radius: 12px;
+
+    background:
+        #101012;
+
+    border:
+        1px solid #29292d;
+
+    color: #b9b9bf;
+
+    font-size: 13px;
+
+    line-height: 1.5;
+}
+
+.ok {
+    color:
+        #4ade80;
+}
+
+.err {
+    color:
+        #ff6464;
+}
+
+.account {
+    margin-top: 12px;
+
+    padding: 15px;
+
+    border-radius: 14px;
+
+    border:
+        1px solid #303034;
+
+    background:
+        #111113;
+}
+
+.account strong {
+    display: block;
+}
+
+.account span {
+    display: block;
+
+    color: #8f8f96;
+
+    font-size: 12px;
+
+    margin-top: 4px;
+}
+
+.steps {
+    display: grid;
+
+    gap: 10px;
+
+    margin-top: 18px;
+}
+
+.step {
+    display: flex;
+
+    gap: 12px;
+
+    color: #aaa;
+
+    font-size: 13px;
+
+    line-height: 1.5;
+}
+
+.n {
+    width: 24px;
+    height: 24px;
+
+    border-radius: 50%;
+
+    background:
+        #2a1b11;
+
+    color:
+        #ff7a18;
+
+    display: grid;
+
+    place-items: center;
+
+    font-weight: 800;
+
+    flex: none;
+}
+
+@media (
+    max-width: 720px
+) {
+    .hero {
+        grid-template-columns:
+            1fr;
+    }
+
+    .card {
+        padding:
+            20px;
+    }
+
+    .brand h1 {
+        font-size:
+            20px;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="wrap">
+
+<div class="card">
+
+<div class="brand">
+
+<div class="logo">
+
+</div>
+
+<div>
+
+<h1>
+SPECTER BOT
+</h1>
+
+<p>
+WhatsApp Business Platform · Meta
+</p>
+
+</div>
+
+</div>
+
+<div class="hero">
+
+<section class="panel">
+
+<h2>
+Conecta tu WhatsApp
+</h2>
+
+<p>
+Usa el proceso oficial de Meta
+para vincular tu WhatsApp Business.
+Cada cliente queda separado y puede
+conectar su propio número.
+</p>
+
+<button
+    id="connect"
+    class="btn"
+    onclick="connectWhatsApp()"
+>
+CONECTAR CON META
+</button>
+
+<div
+    id="status"
+    class="status"
+>
+Preparando conexión...
+</div>
+
+<div class="steps">
+
+<div class="step">
+
+<div class="n">
+1
+</div>
+
+<div>
+Inicia sesión en Meta.
+</div>
+
+</div>
+
+<div class="step">
+
+<div class="n">
+2
+</div>
+
+<div>
+Selecciona o crea tu negocio
+y WhatsApp Business.
+</div>
+
+</div>
+
+<div class="step">
+
+<div class="n">
+3
+</div>
+
+<div>
+Autoriza SPECTER BOT y termina
+la configuración.
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<section class="panel">
+
+<h2>
+Mis conexiones
+</h2>
+
+<p>
+Los números conectados desde este
+navegador aparecerán aquí.
+</p>
+
+<div id="accounts">
+</div>
+
+</section>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let metaConfig = null;
+
+let signupEvent = null;
+
+function setStatus(
+    text,
+    cls = ''
+) {
+    const element =
+        document.getElementById(
+            'status'
+        );
+
+    element.textContent =
+        text;
+
+    element.className =
+        'status ' + cls;
+}
+
+function escapeHtml(
+    value
+) {
+    return String(
+        value ?? ''
+    ).replace(
+        /[&<>'"]/g,
+        character => ({
+            '&':
+                '&amp;',
+
+            '<':
+                '&lt;',
+
+            '>':
+                '&gt;',
+
+            "'":
+                '&#39;',
+
+            '"':
+                '&quot;'
+        })[
+            character
+        ]
+    );
+}
+
+function renderAccounts(
+    accounts
+) {
+    const box =
+        document.getElementById(
+            'accounts'
+        );
+
+    if (
+        !accounts ||
+        !accounts.length
+    ) {
+        box.innerHTML =
+            '<div class="account">No hay WhatsApp conectado todavía.</div>';
+
+        return;
+    }
+
+    box.innerHTML =
+        accounts
+            .map(
+                account => `
+<div class="account">
+
+<strong>
+${escapeHtml(
+    account.verifiedName ||
+    account.phoneNumber ||
+    'WhatsApp'
+)}
+</strong>
+
+<span>
+${escapeHtml(
+    account.phoneNumber ||
+    ''
+)}
+</span>
+
+<span>
+Phone ID:
+${escapeHtml(
+    account.phoneNumberId ||
+    ''
+)}
+</span>
+
+<span class="ok">
+●
+${escapeHtml(
+    account.status ||
+    'connected'
+)}
+</span>
+
+</div>
+`
+            )
+            .join('');
+}
+
+async function loadConfig() {
+
+    const response =
+        await fetch(
+            '/api/config',
+            {
+                cache:
+                    'no-store'
+            }
+        );
+
+    metaConfig =
+        await response.json();
+
+    if (
+        !metaConfig.appId ||
+        !metaConfig.configId
+    ) {
+        throw new Error(
+            'Faltan META_APP_ID o META_CONFIG_ID en el servidor.'
+        );
+    }
+}
+
+async function loadAccounts() {
+
+    const response =
+        await fetch(
+            '/api/accounts',
+            {
+                cache:
+                    'no-store'
+            }
+        );
+
+    const data =
+        await response.json();
+
+    if (data.ok) {
+        renderAccounts(
+            data.accounts
+        );
+    }
+}
+
+/*
+ * Meta envía información del
+ * Embedded Signup mediante
+ * postMessage.
+ */
+window.addEventListener(
+    'message',
+    event => {
+
+        const allowedOrigins = [
+            'https://www.facebook.com',
+            'https://business.facebook.com',
+            'https://web.facebook.com'
+        ];
+
+        if (
+            !allowedOrigins.includes(
+                event.origin
+            )
+        ) {
+            return;
+        }
+
+        let data =
+            event.data;
+
+        if (
+            typeof data ===
+            'string'
+        ) {
+            try {
+                data =
+                    JSON.parse(
+                        data
+                    );
+
+            } catch {
+                return;
+            }
+        }
+
+        if (
+            data?.type ===
+            'WA_EMBEDDED_SIGNUP'
+        ) {
+            signupEvent =
+                data;
+
+            setStatus(
+                'Meta devolvió los datos. Finalizando...',
+                'ok'
+            );
+        }
+    }
+);
+
+/*
+ * Inicialización del SDK
+ * de Facebook.
+ */
+window.fbAsyncInit =
+    function () {
+
+        FB.init({
+            appId:
+                metaConfig.appId,
+
+            cookie:
+                true,
+
+            xfbml:
+                true,
+
+            version:
+                metaConfig.apiVersion
+        });
+    };
+
+function loadFacebookSDK() {
+
+    if (
+        document.getElementById(
+            'facebook-jssdk'
+        )
+    ) {
+        return;
+    }
+
+    const script =
+        document.createElement(
+            'script'
+        );
+
+    script.id =
+        'facebook-jssdk';
+
+    script.async =
+        true;
+
+    script.defer =
+        true;
+
+    script.crossOrigin =
+        'anonymous';
+
+    script.src =
+        'https://connect.facebook.net/en_US/sdk.js';
+
+    document.body.appendChild(
+        script
+    );
+}
+
+async function waitForFacebookSDK() {
+
+    for (
+        let i = 0;
+        i < 100;
+        i++
+    ) {
+
+        if (
+            window.FB
+        ) {
+            return true;
+        }
+
+        await new Promise(
+            resolve =>
+                setTimeout(
+                    resolve,
+                    100
+                )
+        );
+    }
+
+    return false;
+}
+
+async function connectWhatsApp() {
+
+    const button =
+        document.getElementById(
+            'connect'
+        );
+
+    button.disabled =
+        true;
+
+    setStatus(
+        'Abriendo Meta...'
+    );
+
+    try {
+
+        if (!metaConfig) {
+            await loadConfig();
+        }
+
+        if (!window.FB) {
+
+            loadFacebookSDK();
+
+            const loaded =
+                await waitForFacebookSDK();
+
+            if (!loaded) {
+                throw new Error(
+                    'No se pudo cargar el SDK de Meta.'
+                );
+            }
+        }
+
+        signupEvent =
+            null;
+
+        FB.login(
+            async response => {
+
+                if (
+                    !response ||
+                    !response.authResponse
+                ) {
+                    setStatus(
+                        'La vinculación fue cancelada.',
+                        'err'
+                    );
+
+                    button.disabled =
+                        false;
+
+                    return;
+                }
+
+                const code =
+                    response
+                        .authResponse
+                        .code;
+
+                if (!code) {
+
+                    setStatus(
+                        'Meta no devolvió código de autorización.',
+                        'err'
+                    );
+
+                    button.disabled =
+                        false;
+
+                    return;
+                }
+
+                try {
+
+                    setStatus(
+                        'Guardando la conexión...'
+                    );
+
+                    const request =
+                        await fetch(
+                            '/api/meta/complete-signup',
+                            {
+                                method:
+                                    'POST',
+
+                                headers: {
+                                    'Content-Type':
+                                        'application/json'
+                                },
+
+                                body:
+                                    JSON.stringify({
+                                        code,
+
+                                        signupData:
+                                            signupEvent ||
+                                            {}
+                                    })
+                            }
+                        );
+
+                    const data =
+                        await request.json();
+
+                    if (
+                        !request.ok ||
+                        !data.ok
+                    ) {
+                        throw new Error(
+                            data.error ||
+                            'No se pudo completar la vinculación.'
+                        );
+                    }
+
+                    setStatus(
+                        'WhatsApp conectado correctamente.',
+                        'ok'
+                    );
+
+                    await loadAccounts();
+
+                } catch (
+                    error
+                ) {
+
+                    setStatus(
+                        error.message,
+                        'err'
+                    );
+
+                } finally {
+
+                    button.disabled =
+                        false;
+                }
+
+            },
+
+            {
+                config_id:
+                    metaConfig.configId,
+
+                response_type:
+                    'code',
+
+                override_default_response_type:
+                    true,
+
+                scope:
+                    'business_management,whatsapp_business_management,whatsapp_business_messaging',
+
+                extras: {
+                    sessionInfoVersion:
+                        '3'
+                }
+            }
+        );
+
+    } catch (
+        error
+    ) {
+
+        setStatus(
+            error.message,
+            'err'
+        );
+
+        button.disabled =
+            false;
+    }
+}
+
+(async function init() {
+
+    try {
+
+        await loadConfig();
+
+        loadFacebookSDK();
+
+        await loadAccounts();
+
+        setStatus(
+            'Listo para conectar tu WhatsApp.'
+        );
+
+    } catch (
+        error
+    ) {
+
+        setStatus(
+            error.message,
+            'err'
+        );
+    }
+
+})();
+
+</script>
+
+</body>
+
+  </html>
