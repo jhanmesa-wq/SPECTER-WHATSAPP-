@@ -722,6 +722,111 @@ async function waitForFacebookSDK() {
     return false;
 }
 
+async function handleMetaLogin(response) {
+
+    const button =
+        document.getElementById(
+            'connect'
+        );
+
+    if (
+        !response ||
+        !response.authResponse
+    ) {
+        setStatus(
+            'La vinculación fue cancelada.',
+            'err'
+        );
+
+        button.disabled =
+            false;
+
+        return;
+    }
+
+    const code =
+        response
+            .authResponse
+            .code;
+
+    if (!code) {
+
+        setStatus(
+            'Meta no devolvió código de autorización.',
+            'err'
+        );
+
+        button.disabled =
+            false;
+
+        return;
+    }
+
+    try {
+
+        setStatus(
+            'Guardando la conexión...'
+        );
+
+        const request =
+            await fetch(
+                '/api/meta/complete-signup',
+                {
+                    method:
+                        'POST',
+
+                    headers: {
+                        'Content-Type':
+                            'application/json'
+                    },
+
+                    body:
+                        JSON.stringify({
+                            code,
+
+                            signupData:
+                                signupEvent ||
+                                {}
+                        })
+                }
+            );
+
+        const data =
+            await request.json();
+
+        if (
+            !request.ok ||
+            !data.ok
+        ) {
+            throw new Error(
+                data.error ||
+                'No se pudo completar la vinculación.'
+            );
+        }
+
+        setStatus(
+            'WhatsApp conectado correctamente.',
+            'ok'
+        );
+
+        await loadAccounts();
+
+    } catch (
+        error
+    ) {
+
+        setStatus(
+            error.message,
+            'err'
+        );
+
+    } finally {
+
+        button.disabled =
+            false;
+    }
+}
+
 async function connectWhatsApp() {
 
     const button =
@@ -760,105 +865,8 @@ async function connectWhatsApp() {
             null;
 
         FB.login(
-            async response => {
-
-                if (
-                    !response ||
-                    !response.authResponse
-                ) {
-                    setStatus(
-                        'La vinculación fue cancelada.',
-                        'err'
-                    );
-
-                    button.disabled =
-                        false;
-
-                    return;
-                }
-
-                const code =
-                    response
-                        .authResponse
-                        .code;
-
-                if (!code) {
-
-                    setStatus(
-                        'Meta no devolvió código de autorización.',
-                        'err'
-                    );
-
-                    button.disabled =
-                        false;
-
-                    return;
-                }
-
-                try {
-
-                    setStatus(
-                        'Guardando la conexión...'
-                    );
-
-                    const request =
-                        await fetch(
-                            '/api/meta/complete-signup',
-                            {
-                                method:
-                                    'POST',
-
-                                headers: {
-                                    'Content-Type':
-                                        'application/json'
-                                },
-
-                                body:
-                                    JSON.stringify({
-                                        code,
-
-                                        signupData:
-                                            signupEvent ||
-                                            {}
-                                    })
-                            }
-                        );
-
-                    const data =
-                        await request.json();
-
-                    if (
-                        !request.ok ||
-                        !data.ok
-                    ) {
-                        throw new Error(
-                            data.error ||
-                            'No se pudo completar la vinculación.'
-                        );
-                    }
-
-                    setStatus(
-                        'WhatsApp conectado correctamente.',
-                        'ok'
-                    );
-
-                    await loadAccounts();
-
-                } catch (
-                    error
-                ) {
-
-                    setStatus(
-                        error.message,
-                        'err'
-                    );
-
-                } finally {
-
-                    button.disabled =
-                        false;
-                }
-
+            response => {
+                handleMetaLogin(response);
             },
 
             {
@@ -922,7 +930,5 @@ async function connectWhatsApp() {
 })();
 
 </script>
-
 </body>
-
-  </html>
+</html>
