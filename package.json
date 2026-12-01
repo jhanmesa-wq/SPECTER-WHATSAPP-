@@ -12,7 +12,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "latest"",
+    "@whiskeysockets/baileys": "latest",
     "express": "^4.19.2",
     "pino": "^9.6.0",
     "node-fetch": "^2.7.0"
