@@ -1,8 +1,7 @@
-
 {
   "name": "specter-bot",
-  "version": "2.0.0",
-  "description": "SPECTER BOT - WhatsApp Multi Session",
+  "version": "3.0.0",
+  "description": "SPECTER BOT - WhatsApp Business Platform + Meta Embedded Signup + MongoDB",
   "main": "index.js",
   "type": "commonjs",
   "scripts": {
@@ -12,10 +11,8 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "latest",
-    "express": "^4.19.2",
-    "pino": "^9.6.0",
-    "node-fetch": "^2.7.0"
+    "express": "^4.21.2",
+    "mongodb": "^6.21.0"
   }
 }
 
