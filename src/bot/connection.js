@@ -1,6 +1,7 @@
 const {
   default: makeWASocket,
   useMultiFileAuthState,
+  fetchLatestBaileysVersion,
   DisconnectReason,
 } = require('@whiskeysockets/baileys');
 
@@ -25,6 +26,20 @@ async function startConnection(numero, callbacks = {}) {
 
   const authPath = getSessionPath(numero);
   const { state, saveCreds } = await useMultiFileAuthState(authPath);
+
+  // Obtiene la versión de WhatsApp Web más reciente soportada.
+  // Sin esto, Baileys usa una versión fija interna que puede quedar
+  // desactualizada y provocar "Connection Closed" al pedir el código.
+  let waVersion;
+  try {
+    const { version } = await fetchLatestBaileysVersion();
+    waVersion = version;
+  } catch (error) {
+    console.error(
+      `[${numero}] No se pudo obtener la última versión de WhatsApp Web, usando la versión por defecto:`,
+      error.message
+    );
+  }
 
   // Evita solicitar otro código durante una reconexión.
   let pairingCodeRequested = Boolean(state.creds.registered);
@@ -53,6 +68,7 @@ async function startConnection(numero, callbacks = {}) {
         browser: ['SPECTER BOT', 'Chrome', '1.0.0'],
         markOnlineOnConnect: false,
         syncFullHistory: false,
+        ...(waVersion ? { version: waVersion } : {}),
       });
 
       currentSocket = sock;
